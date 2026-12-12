@@ -1,0 +1,10 @@
+# Keep the repository in LF regardless of who checks it out, so Windows and
+# Linux contributors do not produce whole-file diffs for each other.
+* text=auto eol=lf
+
+# The test runner is executed by bash; CRLF would break the shebang.
+*.sh text eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary

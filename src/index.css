@@ -1,0 +1,292 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================================================== */
+/* Base                                                                        */
+/* ========================================================================== */
+@layer base {
+  :root {
+    color-scheme: light;
+    --app-bg: 248 250 252;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
+    /* Stop iOS rubber-banding the whole app while a panel scrolls. */
+    overscroll-behavior-y: none;
+  }
+
+  /* Tabular figures everywhere money appears, so columns line up. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Visible focus for keyboard users, invisible for mouse users. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  /* Number inputs: no spinners — they are a hazard on a touch till. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* ========================================================================== */
+/* Components                                                                  */
+/* ========================================================================== */
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-card;
+  }
+
+  .input-base {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900
+           placeholder:text-slate-400 transition
+           focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25
+           disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .label-base {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600;
+  }
+
+  /* Touch targets stay at least 44px on the billing screen. */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  .table-head {
+    @apply sticky top-0 z-10 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded bg-slate-200;
+  }
+}
+
+/* ========================================================================== */
+/* Print — 58 mm / 80 mm thermal and A4 tax invoice                            */
+/*                                                                             */
+/* Only the node with .print-root is printed. Width is driven by a class on    */
+/* that node, and @page sets the paper so thermal rolls do not get A4 margins. */
+/* ========================================================================== */
+
+.print-root {
+  display: none;
+}
+
+@media screen {
+  /* On screen, the receipt preview is shown inside a framed sheet. */
+  .print-preview .print-root {
+    display: block;
+    background: #fff;
+    margin: 0 auto;
+    box-shadow: 0 10px 30px -12px rgb(15 23 42 / 0.25);
+  }
+  .print-preview .receipt-58 {
+    width: 58mm;
+    padding: 3mm;
+  }
+  .print-preview .receipt-80 {
+    width: 80mm;
+    padding: 4mm;
+  }
+  .print-preview .receipt-a4 {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+  }
+
+  /* Hide the application chrome entirely; only the print portal survives. */
+  body > *:not(.print-portal) {
+    display: none !important;
+  }
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Keep a line item from being split across two pages / two tear-offs. */
+  tr,
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}
+
+/* --- thermal, 58 mm ------------------------------------------------------- */
+@page thermal58 {
+  size: 58mm auto;
+  margin: 2mm;
+}
+.printing-58 .print-root {
+  page: thermal58;
+}
+.receipt-58 {
+  width: 52mm;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #000;
+}
+.receipt-58 .r-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+.receipt-58 .r-sm {
+  font-size: 8px;
+}
+.receipt-58 .r-total {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* --- thermal, 80 mm ------------------------------------------------------- */
+@page thermal80 {
+  size: 80mm auto;
+  margin: 3mm;
+}
+.printing-80 .print-root {
+  page: thermal80;
+}
+.receipt-80 {
+  width: 72mm;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #000;
+}
+.receipt-80 .r-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.receipt-80 .r-sm {
+  font-size: 9.5px;
+}
+.receipt-80 .r-total {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* --- A4 GST tax invoice --------------------------------------------------- */
+@page a4 {
+  size: A4 portrait;
+  margin: 10mm;
+}
+.printing-a4 .print-root {
+  page: a4;
+}
+.receipt-a4 {
+  width: 100%;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #000;
+}
+.receipt-a4 .r-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.receipt-a4 table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.receipt-a4 th,
+.receipt-a4 td {
+  border: 0.6px solid #000;
+  padding: 4px 6px;
+}
+.receipt-a4 th {
+  background: #f1f5f9;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Shared receipt bits ------------------------------------------------------- */
+.r-rule {
+  border-top: 1px dashed #000;
+  margin: 4px 0;
+}
+.r-rule-solid {
+  border-top: 1px solid #000;
+  margin: 4px 0;
+}
+.r-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.r-center {
+  text-align: center;
+}
+.r-right {
+  text-align: right;
+}
+.r-bold {
+  font-weight: 700;
+}
+.r-mono {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,20 @@
+node_modules
+dist
+dist-ssr
+dev-dist
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.log
+npm-debug.log*
+coverage
+.netlify
+
+# build artefacts
+*.tsbuildinfo
+vite.config.ts.timestamp-*
